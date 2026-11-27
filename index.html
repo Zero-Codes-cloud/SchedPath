@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SchedPath 序途 · 商务会务行程单生成器</title>
+<meta name="description" content="SchedPath 序途 — 为商务会务团队生成精准、多语言、美观的行程单，一键导出 PDF，或生成带动画的城市行程链接。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23142A24'/%3E%3Cpath d='M7 24c0-8 6-8 10-8s8 0 8-8' stroke='%23E9D7B0' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='7' cy='24' r='2.6' fill='%23E9D7B0'/%3E%3Ccircle cx='25' cy='8' r='2.6' fill='%23E9D7B0'/%3E%3C/svg%3E">
+<script>window.SP_PAGE_MODE = 'app';</script>
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/doc.css">
+</head>
+<body class="app-body">
+
+<header class="topbar">
+  <div class="logo">
+    <span class="logo-mark" data-ico="route"></span>
+    <span class="logo-text">
+      <b>序途</b><span class="logo-latin">SCHEDPATH</span>
+      <em class="logo-tag">把行程，排成一条好看的路</em>
+    </span>
+  </div>
+  <div class="top-actions">
+    <span class="save-pill" id="saveState">已保存</span>
+    <button class="btn btn-quiet" data-act="new">
+      <span data-ico="plus"></span><span data-t="newTrip">新建行程</span>
+    </button>
+    <button class="btn btn-quiet member-btn" id="memberBtn" data-act="member">
+      <span data-ico="lock"></span><span class="member-label">免费版</span>
+    </button>
+    <div class="lang-switch" role="group" aria-label="语言">
+      <button data-act="lang" data-lang="zh" class="is-on">中文</button>
+      <button data-act="lang" data-lang="en">EN</button>
+    </div>
+    <button class="btn btn-quiet" data-act="print">
+      <span data-ico="download"></span><span data-t="exportPdf">导出 PDF</span>
+    </button>
+    <button class="btn btn-primary" data-act="share">
+      <span data-ico="sparkle"></span><span data-t="shareLink">生成分享链接</span>
+    </button>
+  </div>
+</header>
+
+<div class="app">
+  <aside class="editor" id="editor" aria-label="行程编辑"></aside>
+
+  <main class="preview">
+    <div class="preview-bar">
+      <div class="preview-title">
+        <span class="dot"></span>
+        <span data-t="docPreview">文档预览</span>
+        <span class="page-count" id="pageCount"></span>
+      </div>
+      <div class="preview-tools">
+        <button class="icon-btn" data-act="zoom-out" title="缩小"><span data-ico="minus"></span></button>
+        <button class="zoom-label" data-act="zoom-fit" id="zoomLabel">100%</button>
+        <button class="icon-btn" data-act="zoom-in" title="放大"><span data-ico="plus"></span></button>
+      </div>
+    </div>
+    <div class="preview-scroll" id="previewScroll">
+      <div class="pages-wrap" id="pagesWrap">
+        <div class="pages" id="pages"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast-root" id="toastRoot" aria-live="polite"></div>
+<div id="modalRoot"></div>
+<div id="printRoot" aria-hidden="true"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/art.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/doc.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
