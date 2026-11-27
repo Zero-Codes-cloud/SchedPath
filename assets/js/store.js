@@ -131,7 +131,7 @@ function SPBlankState() {
 
 function SPDemoState() {
   const city = SPCity('singapore');
-  const pick = ['sg-mbs', 'sg-gardens', 'sg-merlion', 'sg-crab', 'sg-chinatown'];
+  const pick = ['sg-mbs', 'sg-crab'];
   const highlights = city.pois.filter(p => pick.includes(p.id));
   const B = (zh, en) => ({ zh, en });
 
@@ -210,9 +210,9 @@ function SPDemoState() {
 
 /* ---------- Store ---------- */
 const SPStore = (() => {
-  const KEY = 'schedpath.state.v2';
+  const KEY = 'schedpath.state.v2.1';
   const MEMBER_KEY = 'schedpath.member.v1';
-  const CODES = ['XUTU-2026', 'SCHEDPATH-2026', 'XUTU-VIP'];
+  const CODES = ['XUTU-360'];
   let state = null;
   let timer = null;
   let memberCache = null;
@@ -273,9 +273,10 @@ const SPStore = (() => {
       start: s.start || def.start,
       end: s.end || def.end,
       days: Array.isArray(s.days) ? s.days.map(normalizeDay) : [],
-      highlights: Array.isArray(s.highlights) ? s.highlights.filter(Boolean) : [],
+      highlights: [],
       customPois: Array.isArray(s.customPois) ? s.customPois : [],
     };
+    out.highlights = featuredFor(out);
     return out;
   }
 
@@ -319,6 +320,35 @@ const SPStore = (() => {
       emergency: '—', language: { zh: '—', en: '—' }, climate: { zh: '—', en: '—' },
       airport: { zh: '—', en: '—' }, pois: [],
     };
+  }
+
+  function matchCity(st) {
+    const src = st || get();
+    const direct = SPCity(src.destination);
+    if (direct) return direct;
+    if (src.destination !== 'custom') return null;
+    const zh = ((src.customCity && src.customCity.zh) || '').trim().toLowerCase();
+    const en = ((src.customCity && src.customCity.en) || '').trim().toLowerCase();
+    if (!zh && !en) return null;
+    return SP_CITIES.find(c => {
+      const cz = c.zh.toLowerCase();
+      const ce = c.en.toLowerCase();
+      return (zh && (cz === zh || cz.includes(zh) || zh.includes(cz))) ||
+        (en && (ce === en || ce.includes(en) || en.includes(ce)));
+    }) || null;
+  }
+
+  function featuredFor(st) {
+    const city = matchCity(st);
+    if (!city) return [];
+    const landmark = city.pois.find(p => p.cat === 'landmark') || city.pois[0];
+    const food = city.pois.find(p => p.cat === 'food');
+    const out = [landmark, food].filter(Boolean);
+    for (const p of city.pois) {
+      if (out.length >= 2) break;
+      if (!out.some(x => x.id === p.id)) out.push(p);
+    }
+    return out.slice(0, 2);
   }
 
   /* --- 会员（原型：本地模拟） --- */
@@ -413,5 +443,5 @@ const SPStore = (() => {
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 
-  return { load, get, set, reset, onChange, cityOf, isMember, activate, deactivate, encodeShare, decodeShare, exportJSON, normalize, uid, B };
+  return { load, get, set, reset, onChange, cityOf, matchCity, featuredFor, isMember, activate, deactivate, encodeShare, decodeShare, exportJSON, normalize, uid, B };
 })();

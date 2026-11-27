@@ -53,7 +53,7 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SchedPath 序途 · 商务会务行程单生成器</title>
+<title>SchedPath 序途 V2 · 商务会务行程单生成器</title>
 <meta name="description" content="SchedPath 序途 — 为商务会务团队生成精准、多语言、美观的行程单，一键导出 PDF，或生成带动画的城市行程链接。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23142A24'/%3E%3Cpath d='M7 24c0-8 6-8 10-8s8 0 8-8' stroke='%23E9D7B0' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='7' cy='24' r='2.6' fill='%23E9D7B0'/%3E%3Ccircle cx='25' cy='8' r='2.6' fill='%23E9D7B0'/%3E%3C/svg%3E">
 <style id="baseStyles">${baseCss}</style>
@@ -78,7 +78,7 @@ ${printEl}
 
 <script>
 (function () {
-  var deck = location.hash.indexOf('d=') !== -1;
+  var deck = /(^|[&#])(d|preview|view)=/.test(location.hash || '');
   window.SP_PAGE_MODE = deck ? 'deck' : 'app';
   window.SP_SINGLE_FILE = true;
   var appStyles = document.getElementById('appStyles');

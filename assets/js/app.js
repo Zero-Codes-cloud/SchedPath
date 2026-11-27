@@ -37,6 +37,7 @@
   /* ================= 初始化 ================= */
   function init() {
     state = SPStore.load();
+    state.highlights = SPStore.featuredFor(state);
     hydrateIcons();
     applyChrome();
     renderEditor();
@@ -68,8 +69,8 @@
     if (tag) tag.textContent = t().tagline;
     $('#saveState').textContent = t().save;
     document.title = lang() === 'zh'
-      ? 'SchedPath 序途 · 商务会务行程单生成器'
-      : 'SchedPath · Business itinerary builder';
+      ? 'SchedPath 序途 V2 · 商务会务行程单生成器'
+      : 'SchedPath V2 · Business itinerary builder';
     if (lastDoc) $('#pageCount').textContent = `${lastDoc.pages} ${lang() === 'zh' ? '页' : 'pages'}`;
   }
 
@@ -151,34 +152,8 @@
         </div>
       </section>
 
-      <section class="ed-sec" id="hlSection">
-        <div class="ed-sec-head"><h2><b>03</b> ${esc(t().secHighlights)}</h2><em>${state.highlights.length} ${esc(t().highlightUnit)}</em></div>
-        <p class="sec-sub">${esc(t().maxPoiHint)} · ${esc(t().hlDeckHint)}</p>
-        ${!isCustomCity ? `
-          <div class="hl-picker">
-            ${(city.pois || []).map(poi => poiPickerHTML(poi)).join('')}
-          </div>` : `<p class="empty">${esc(t().noPoi)}</p>`}
-        ${state.customPois.length ? `
-          <div class="hl-picker custom">
-            ${state.customPois.map(poi => poiPickerHTML(poi, true)).join('')}
-          </div>` : ''}
-        <details class="custom-form">
-          <summary>${SPIcon('plus')}${esc(t().addCustomPoi)}</summary>
-          <div class="ed-grid">
-            ${field(t().poiNameZh, input('', '', '例如：贝伦塔', 'text', 'js-poi-zh'))}
-            ${field(t().poiNameEn, input('', '', 'e.g. Belém Tower', 'text', 'js-poi-en'))}
-            ${field(t().poiDesc + ' (中文)', input('', '', '', 'text', 'js-poi-desc-zh'), 'full')}
-            ${field(t().poiDesc + ' (EN)', input('', '', '', 'text', 'js-poi-desc-en'), 'full')}
-            ${field(t().poiCat, `<select class="ipt js-poi-cat">${SP_CATS.map(c => `<option value="${c.id}">${esc(lang() === 'zh' ? c.zh : c.en)}</option>`).join('')}</select>`)}
-            ${field(t().poiMotif, `<select class="ipt js-poi-motif">${SP_ART.motifs.map(m => `<option value="${m.id}">${esc(lang() === 'zh' ? m.zh : m.en)}</option>`).join('')}</select>`)}
-            ${field(lang() === 'zh' ? '配色' : 'Palette', `<select class="ipt js-poi-pal">${SP_ART.palettes().map(p => `<option value="${p}">${esc(PALETTE_LABEL[p] ? (lang() === 'zh' ? PALETTE_LABEL[p].zh : PALETTE_LABEL[p].en) : p)}</option>`).join('')}</select>`)}
-          </div>
-          <button class="btn btn-sm btn-primary" data-act="add-custom-poi" type="button">${SPIcon('plus')}${esc(t().add)}</button>
-        </details>
-      </section>
-
       <section class="ed-sec">
-        <div class="ed-sec-head"><h2><b>04</b> ${esc(t().secStyle)}</h2><em>STYLE</em></div>
+        <div class="ed-sec-head"><h2><b>03</b> ${esc(t().secStyle)}</h2><em>STYLE</em></div>
         <div class="tpl-gallery">
           ${SP_TEMPLATES.map(tp => `
             <button class="tpl-card ${state.meta.template === tp.id ? 'is-on' : ''}" data-act="tpl" data-id="${tp.id}" type="button">
@@ -189,12 +164,13 @@
               <span class="tpl-note">${esc(t()[tp.note] || '')}</span>
             </button>`).join('')}
         </div>
+        ${state.meta.template === 'modern' ? `
         <div class="accent-row">
           <span class="fld-l">${esc(t().accent)}</span>
           <div class="swatches">
             ${SP_ACCENTS.map(a => `<button class="swatch ${state.meta.accent.toLowerCase() === a.hex.toLowerCase() ? 'is-on' : ''}" style="--sw:${a.hex}" data-act="accent" data-hex="${a.hex}" title="${esc(lang() === 'zh' ? a.zh : a.en)}" type="button"></button>`).join('')}
           </div>
-        </div>
+        </div>` : `<p class="accent-hint">${SPIcon('sparkle')}${esc(t().accentModernOnly)}</p>`}
       </section>
 
       <section class="ed-sec ed-foot">
@@ -261,19 +237,6 @@
     </div>`;
   }
 
-  function poiPickerHTML(poi, isCustom = false) {
-    const on = state.highlights.some(h => h.id === poi.id);
-    return `<button class="poi-card ${on ? 'is-on' : ''}" data-act="poi-toggle" data-id="${poi.id}" type="button">
-      <span class="poi-art">${SP_ART.poster(poi.motif || 'skyline', poi.palette || 'dusk')}</span>
-      <span class="poi-meta">
-        <b>${esc(SPPoiText(poi, lang()))}</b>
-        <span>${esc(SPCat(poi.cat)[lang() === 'zh' ? 'zh' : 'en'])}${isCustom ? ' · ' + esc(t().custom) : ''}</span>
-      </span>
-      <span class="poi-check">${SPIcon('check')}</span>
-      ${isCustom ? `<span class="poi-del" data-act="del-custom-poi" data-id="${poi.id}" role="button" title="${esc(t().delete)}">${SPIcon('x')}</span>` : ''}
-    </button>`;
-  }
-
   /* ================= 文档预览 ================= */
   function scheduleDoc(immediate = false) {
     clearTimeout(docTimer);
@@ -311,7 +274,6 @@
       if (!actEl) return;
       if (actEl.classList.contains('modal-backdrop') && e.target !== actEl) return;
       const act = actEl.dataset.act;
-      if (act === 'poi-toggle' && e.target.closest('[data-act="del-custom-poi"]')) return;
       handleAct(act, actEl, e);
     });
 
@@ -319,6 +281,9 @@
     modalRoot.addEventListener('change', (e) => {
       if (e.target.id === 'setupDest') updateSetupDest();
       if (e.target.id === 'setupLang') setupLang = e.target.value === 'en' ? 'en' : 'zh';
+    });
+    modalRoot.addEventListener('input', (e) => {
+      if (e.target.id === 'setupCustomZh' || e.target.id === 'setupCustomEn') updateSetupPrep();
     });
     if (!escBound) {
       escBound = true;
@@ -336,8 +301,11 @@
     if (el.dataset.bind) {
       const structural = el.dataset.bind === 'destination';
       setPath(state, el.dataset.bind, el.value);
+      if (structural || el.dataset.bind.indexOf('customCity.') === 0) {
+        state.highlights = SPStore.featuredFor(state);
+      }
       touch(structural);
-      if (structural) { syncHighlightsToCity(true); renderEditor(); scheduleDoc(true); applyChrome(); }
+      if (structural) { renderEditor(); scheduleDoc(true); applyChrome(); }
       return;
     }
     if (el.dataset.dayDate) {
@@ -478,42 +446,6 @@
         touch(true); scheduleDoc(true);
         break;
       }
-      case 'poi-toggle': {
-        const city = SPStore.cityOf(state);
-        const all = [...(city.pois || []), ...state.customPois];
-        const poi = all.find(p => p.id === id);
-        if (!poi) return;
-        const i = state.highlights.findIndex(p => p.id === id);
-        if (i >= 0) state.highlights.splice(i, 1);
-        else state.highlights.push(poi);
-        touch(true); scheduleDoc(false);
-        break;
-      }
-      case 'del-custom-poi': {
-        state.customPois = state.customPois.filter(p => p.id !== id);
-        state.highlights = state.highlights.filter(p => p.id !== id);
-        touch(true); scheduleDoc(true);
-        break;
-      }
-      case 'add-custom-poi': {
-        const zh = $('#hlSection .js-poi-zh').value.trim();
-        const en = $('#hlSection .js-poi-en').value.trim();
-        if (!zh && !en) { toast(lang() === 'zh' ? '请先填写名称' : 'Please enter a name'); return; }
-        const descZh = $('#hlSection .js-poi-desc-zh').value.trim();
-        const descEn = $('#hlSection .js-poi-desc-en').value.trim();
-        const poi = {
-          id: SPStore.uid('cp'), zh, en,
-          cat: $('#hlSection .js-poi-cat').value,
-          motif: $('#hlSection .js-poi-motif').value,
-          palette: $('#hlSection .js-poi-pal').value,
-          desc: { zh: descZh, en: descEn },
-        };
-        state.customPois.push(poi);
-        state.highlights.push(poi);
-        touch(true); scheduleDoc(true);
-        toast(lang() === 'zh' ? '已添加自定义亮点' : 'Custom highlight added');
-        break;
-      }
       case 'export': SPStore.exportJSON(state); break;
       case 'import': $('#importFile').click(); break;
       case 'new': {
@@ -552,11 +484,6 @@
         break;
       }
       case 'confirm-cancel': closeModal(); break;
-      case 'toggle-hl': {
-        const sec = $('#hlSection');
-        if (sec) sec.classList.toggle('collapsed');
-        break;
-      }
       default: break;
     }
   }
@@ -577,13 +504,6 @@
     let mins = (+m[1]) * 60 + (+m[2]) + 90;
     mins = Math.min(mins, 23 * 60 + 30);
     return `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
-  }
-
-  function syncHighlightsToCity(reset) {
-    if (!reset) return;
-    const city = SPStore.cityOf(state);
-    if (!city.pois || !city.pois.length) { state.highlights = []; return; }
-    state.highlights = city.pois.slice(0, Math.min(4, city.pois.length));
   }
 
   /* ================= 导入 ================= */
@@ -734,17 +654,15 @@
     const destEl = $('#setupDest');
     if (!prep || !destEl) return;
     const dest = destEl.value;
+    const zh = (($('#setupCustomZh') || {}).value || '').trim();
+    const en = (($('#setupCustomEn') || {}).value || '').trim();
+    const picks = dest ? SPStore.featuredFor({ destination: dest, customCity: { zh, en } }) : [];
+    const names = picks.map(p => lang() === 'zh' ? p.zh : p.en).join(' · ');
     let msg = t().setupPrepNone;
-    let city = null;
-    if (dest && dest !== 'custom') {
-      city = SPCity(dest);
-      msg = t().setupPrepKnown.replace('{n}', city ? city.pois.length : 0);
-    } else if (dest === 'custom') {
-      msg = t().setupPrepCustom;
-    }
+    if (names) msg = t().setupPrepKnown.replace('{names}', names);
+    else if (dest === 'custom') msg = t().setupPrepCustom;
     prep.innerHTML = `<span class="prep-ico">${SPIcon('sparkle')}</span>
-      <div><b>${esc(t().setupPrep)}</b><span>${esc(msg)}</span></div>
-      ${city ? `<em>${esc(lang() === 'zh' ? city.zh : city.en)}</em>` : ''}`;
+      <div><b>${esc(t().setupPrep)}</b><span>${esc(msg)}</span></div>`;
   }
 
   function createFromSetup() {
@@ -773,8 +691,7 @@
     next.days = SPDate.listDays(start, end).map(date => ({
       id: SPStore.uid('d'), date, title: { zh: '', en: '' }, items: [],
     }));
-    const city = SPStore.cityOf(next);
-    next.highlights = (city.pois || []).slice(0, 4);
+    next.highlights = SPStore.featuredFor(next);
 
     state = next;
     SPStore.set(state);
@@ -810,7 +727,7 @@
           <input class="ipt" id="codeInput" placeholder="${esc(t().codePh)}" autocomplete="off">
           <button class="btn btn-primary" data-act="activate" type="button">${esc(t().activate)}</button>
         </div>
-        <p class="m-note">${esc(t().demoCode)} · ${esc(t().protoNote)}</p>
+        <p class="m-note">${esc(t().protoNote)}</p>
         <div class="m-actions between">
           <button class="btn btn-ghost" data-act="preview-deck" type="button">${esc(t().previewFree)}</button>
           <button class="btn btn-quiet btn-xs" data-act="modal-close" type="button">${esc(t().close)}</button>
@@ -853,14 +770,43 @@
     `, 'print');
   }
 
+  async function openLocalPreview() {
+    let win = null;
+    try { win = window.open('about:blank', '_blank'); } catch (e) { win = null; }
+    try {
+      const code = await SPStore.encodeShare(state);
+      const token = SPStore.uid('pv') + Date.now().toString(36);
+      try {
+        localStorage.setItem('schedpath.preview.' + token, code);
+      } catch (e) {
+        if (win) { try { win.close(); } catch (_) { } }
+        toast(t().localPreviewFail, 'err');
+        return;
+      }
+      const baseHref = window.SP_SINGLE_FILE
+        ? location.href.split('#')[0]
+        : new URL('share.html', location.href).href;
+      const url = new URL(baseHref);
+      url.hash = 'preview=' + token;
+      closeModal();
+      if (win) win.location.replace(url.href);
+      else location.href = url.href;
+      toast(t().localPreviewOpened);
+    } catch (e) {
+      if (win) { try { win.close(); } catch (_) { } }
+      toast(t().localPreviewFail, 'err');
+    }
+  }
+
   async function openShare(preview) {
+    if (preview) { openLocalPreview(); return; }
     const member = SPStore.isMember();
-    if (!member && !preview) {
+    if (!member) {
       openMemberModal(true);
       return;
     }
     openModal(`
-      <div class="m-eyebrow">${preview ? 'LIVE PREVIEW' : 'SHARE LINK'}</div>
+      <div class="m-eyebrow">SHARE LINK</div>
       <h3 class="m-title">${esc(lang() === 'zh' ? '正在生成…' : 'Generating…')}</h3>
       <div class="m-loading"><span></span></div>
       <p class="m-note">${esc(lang() === 'zh' ? '把行程、双语亮点与城市插画打包进一条链接。' : 'Packaging the itinerary, bilingual highlights and city art into one link.')}</p>
@@ -872,7 +818,7 @@
         ? location.href.split('#')[0]
         : new URL('share.html', location.href).href;
       const url = new URL(baseHref);
-      url.hash = `d=${code}${!member ? '&preview=1' : ''}`;
+      url.hash = `d=${code}`;
       currentShareUrl = url.href;
       const long = currentShareUrl.length > 7000;
       const isLocalFile = location.protocol === 'file:';
@@ -882,8 +828,8 @@
           : 'Local file mode: the link only works on this computer. Download the animated HTML to send it, or upload SchedPath.html to any static host and share the link.')
         : t().linkHint;
       openModal(`
-        <div class="m-eyebrow">${preview ? 'LIVE PREVIEW' : 'SHARE LINK'}</div>
-        <h3 class="m-title">${esc(preview ? t().previewDeck : t().linkReady)}</h3>
+        <div class="m-eyebrow">SHARE LINK</div>
+        <h3 class="m-title">${esc(t().linkReady)}</h3>
         <p class="m-sub">${esc(linkHintText)}</p>
         <div class="link-box">
           <input class="ipt" readonly value="${esc(currentShareUrl)}" onclick="this.select()">
@@ -893,11 +839,10 @@
           <button class="btn btn-ghost" data-act="open-link" type="button">${SPIcon('external')}${esc(t().open)}</button>
           <span class="m-note inline">${currentShareUrl.length.toLocaleString()} ${esc(lang() === 'zh' ? '字符' : 'chars')}${long ? (lang() === 'zh' ? ' · 建议部署后使用' : ' · deploy for shorter links') : ''}</span>
         </div>
-        ${window.SP_SINGLE_FILE && member && !preview ? `<div class="m-actions">
+        ${window.SP_SINGLE_FILE ? `<div class="m-actions">
           <button class="btn btn-primary btn-sm" data-act="download-deck" type="button">${SPIcon('download')}${esc(lang() === 'zh' ? '下载动画 HTML · 可直接发给客户' : 'Download animated HTML')}</button>
         </div>` : ''}
-        ${preview && !member ? `<div class="m-active warn">${SPIcon('lock')}<span>${esc(t().previewWatermark)}</span></div>` : ''}
-        ${preview && !member ? `<div class="m-actions"><button class="btn btn-primary" data-act="member" type="button">${esc(t().upgrade)}</button></div>` : ''}
+        <div class="m-active warn">${SPIcon('lock')}<span>${esc(lang() === 'zh' ? '该链接仅会员可生成。打开后动画会把行程数据从地址栏移走，只留下一个本机视图令牌。' : 'Members only. Once opened, the animation moves the itinerary out of the address bar and leaves only a local view token.')}</span></div>
       `, 'share');
     } catch (err) {
       openModal(`<h3 class="m-title">${esc(t().linkFail)}</h3><div class="m-actions"><button class="btn btn-primary" data-act="member" type="button">${esc(t().close)}</button></div>`, 'sm');
