@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>序途 SchedPath · 行程</title>
+<meta name="theme-color" content="#0a0f11">
+<meta name="robots" content="noindex, nofollow">
+<script>window.SP_PAGE_MODE = 'deck';</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a1411'/%3E%3Cpath d='M7 24c0-8 6-8 10-8s8 0 8-8' stroke='%23e9d7b0' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='7' cy='24' r='2.6' fill='%23e9d7b0'/%3E%3Ccircle cx='25' cy='8' r='2.6' fill='%23e9d7b0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/share.css">
+</head>
+<body class="deck-body">
+
+<div class="deck" id="deck" data-dir="next">
+  <div class="deck-atmos" aria-hidden="true">
+    <span class="atmos-glow"></span>
+    <span class="atmos-tint"></span>
+  </div>
+
+  <header class="deck-top">
+    <a class="deck-brand" href="index.html" title="SchedPath 序途">
+      <span class="db-mark" data-ico="route"></span>
+      <span class="db-cn">序途</span>
+      <span class="db-en">SCHEDPATH</span>
+    </a>
+    <div class="deck-tools">
+      <div class="lang-switch dark" role="group" aria-label="Language">
+        <button data-act="lang" data-lang="zh">中文</button>
+        <button data-act="lang" data-lang="en">EN</button>
+      </div>
+      <button class="deck-icon" data-act="fullscreen" title="全屏" aria-label="Fullscreen"><span data-ico="fullscreen"></span></button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage" aria-live="polite"></main>
+
+  <div class="deck-hint" id="hint"><span>点击继续</span><i>→</i></div>
+
+  <footer class="deck-foot">
+    <div class="progress"><span id="progress"></span></div>
+    <div class="foot-row">
+      <div class="foot-label" id="footLabel"></div>
+      <div class="dots" id="dots"></div>
+      <div class="foot-nav">
+        <button class="nav-btn" data-act="prev" aria-label="Previous"><span data-ico="arrow" class="flip"></span></button>
+        <span class="counter" id="counter">01 / 01</span>
+        <button class="nav-btn" data-act="next" aria-label="Next"><span data-ico="arrow"></span></button>
+      </div>
+    </div>
+  </footer>
+
+  <div class="preview-badge" id="previewBadge" hidden>
+    <span data-ico="lock"></span><span class="pb-text"></span>
+  </div>
+
+  <div class="boot" id="boot">
+    <div class="boot-mark" data-ico="route"></div>
+    <div class="boot-word">序途 <em>SCHEDPATH</em></div>
+    <div class="boot-line"><span></span></div>
+    <p>正在准备行程 · Preparing your itinerary</p>
+  </div>
+
+  <div class="toast-root" id="toastRoot"></div>
+</div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/art.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/share.js"></script>
+</body>
+</html>
